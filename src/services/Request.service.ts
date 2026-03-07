@@ -101,6 +101,30 @@ class RequestService extends AbstractService {
   async getAvailableProviders(contractId: string | number): Promise<any> {
     return await fetchWrapper.get(`${API_URL}contracts/${contractId}/available-providers`);
   }
+
+  // Yousign Signature Methods
+  async sendForSignature(id: string | number): Promise<any> {
+    return await fetchWrapper.post(`${API_URL}${RequestService.ITEM_NAME}/${id}/send-for-signature`, {});
+  }
+
+  async getSignatureStatus(id: string | number): Promise<any> {
+    return await fetchWrapper.get(`${API_URL}${RequestService.ITEM_NAME}/${id}/signature-status`);
+  }
+
+  async downloadSignedDocument(id: string | number): Promise<Blob> {
+    const response = await fetch(`${API_URL}${RequestService.ITEM_NAME}/${id}/signed-document`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${authService.getToken()}`
+      }
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to download signed document');
+    }
+    
+    return await response.blob();
+  }
 }
 
 export default new RequestService();

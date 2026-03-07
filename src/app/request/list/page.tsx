@@ -8,6 +8,7 @@ import RequestService from '../../../services/Request.service'
 import Request from '@/models/Request'
 import { toast } from 'sonner'
 import { RequestStatus, getRequestStatusLabel, getRequestStatusColor } from '@/utils/requestStatus'
+import SignatureActions from '@/components/SignatureActions'
 
 const RequestListPage: React.FC = () => {
   const router = useRouter()
@@ -16,27 +17,27 @@ const RequestListPage: React.FC = () => {
   const [filter, setFilter] = useState<'all' | 'submitted' | 'accepted' | 'rejected'>('all')
   const [currentUserId, setCurrentUserId] = useState<number | null>(null)
 
-  useEffect(() => {
-    const loadRequests = async () => {
-      const currentUser = authService.getCurrentUser()
-      if (!currentUser) {
-        router.push('/login')
-        return
-      }
-
-      setCurrentUserId(currentUser.id)
-
-      try {
-        const requestsData = await RequestService.getMyRequestsAsList()
-        setRequests(requestsData)
-      } catch (error) {
-        console.error('Erreur lors du chargement des demandes:', error)
-        toast.error('Erreur lors du chargement des demandes')
-      } finally {
-        setLoading(false)
-      }
+  const loadRequests = async () => {
+    const currentUser = authService.getCurrentUser()
+    if (!currentUser) {
+      router.push('/login')
+      return
     }
 
+    setCurrentUserId(currentUser.id)
+
+    try {
+      const requestsData = await RequestService.getMyRequestsAsList()
+      setRequests(requestsData)
+    } catch (error) {
+      console.error('Erreur lors du chargement des demandes:', error)
+      toast.error('Erreur lors du chargement des demandes')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
     loadRequests()
   }, [router])
 
@@ -100,6 +101,18 @@ const RequestListPage: React.FC = () => {
         return (
           <svg className="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        )
+      case RequestStatus.PENDING_SIGNATURE:
+        return (
+          <svg className="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        )
+      case RequestStatus.SIGNED:
+        return (
+          <svg className="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         )
       default:
@@ -294,6 +307,9 @@ const RequestListPage: React.FC = () => {
                           <span>Compléter le contrat</span>
                         </Link>
                       )}
+
+                      {/* Signature Actions - Yousign integration */}
+                      <SignatureActions request={request} onUpdate={loadRequests} />
 
                       {/* Accept/Reject buttons for provider - Only for pending requests */}
                       {request.requestStatus === RequestStatus.SUBMITTED && (

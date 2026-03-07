@@ -8,4 +8,9 @@ export default class Request {
     confirmationDate?: string
     contract?: Contract | string
     provider?: User | string
+    yousignSignatureRequestId?: string | null
+    yousignDocumentId?: string | null
+    yousignStatus?: string | null
+    signedDocumentUrl?: string | null
+    signedAt?: string | null
 }
